@@ -1,5 +1,9 @@
 {
-  "dependencies": {
-    "yahoo-finance2": "^4.0.2"
-  }
+  "name": "silly-stock-selector",
+  "version": "5.0.0",
+  "description": "Silly Stock Selector: scheduled rules-based trading bot with a private dashboard",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" }
 }

@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="https://dldesi6n.com/img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Stock Selector | DLDesi6n</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050505; --panel:#121417; --panel-2:#17181a; --inset:#0a0b0d;
+  --text:#f5f5f5; --muted:#b8b8b8; --dim:#7d8590;
+  --accent:#03a9fc; --accent-2:#00e0ff;
+  --up:#22e39a; --down:#ff5c7a; --warn:#ffc24b;
+  --border:rgba(255,255,255,.08); --border-2:rgba(255,255,255,.14);
+  --glow:0 0 24px rgba(3,169,252,.45);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;font:300 15px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);overflow-x:clip;position:relative}
+body::before{content:"";position:fixed;top:-20%;left:-10%;width:120%;height:85%;background-image:linear-gradient(rgba(3,169,252,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(3,169,252,.2) 1px,transparent 1px);background-size:60px 60px;transform:rotate(-10deg);-webkit-mask-image:radial-gradient(#000 15%,transparent 68%);mask-image:radial-gradient(#000 15%,transparent 68%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;width:92%;max-width:1200px;margin:0 auto;padding:0 0 3rem}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:14px 0;background:rgba(5,5,5,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.top .logo img{height:28px;display:block}
+.top .sep{width:1px;height:22px;background:var(--border-2)}
+.top .app{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.top .spacer{flex:1}
+.clock{font:500 13px var(--mono);color:var(--muted);letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.05);color:var(--muted);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.chip.on{color:var(--up);background:rgba(34,227,154,.1)}
+.chip.on .dot,.chip.run .dot{animation:pulse 1.6s infinite}
+.chip.off{color:var(--down);background:rgba(255,92,122,.1)}
+.chip.live{color:var(--warn);background:rgba(255,194,75,.1)}
+.chip.paper{color:var(--accent);background:rgba(3,169,252,.12)}
+.chip.run{color:var(--accent-2);background:rgba(0,224,255,.12)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.btn{appearance:none;border:1px solid var(--border-2);background:transparent;color:var(--text);padding:9px 16px;border-radius:8px;font:500 14px Poppins,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:border-color .25s,box-shadow .25s,background .25s}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 18px rgba(3,169,252,.25)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#03141c;font-weight:600}
+.btn.primary:hover{box-shadow:var(--glow)}
+.btn.danger{color:var(--down);border-color:rgba(255,92,122,.4)}
+.btn.danger:hover{border-color:var(--down);box-shadow:0 0 18px rgba(255,92,122,.25)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* ---------- hero ---------- */
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;padding:2.4rem 0 1.6rem}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;line-height:1.05;margin:.5rem 0 0}
+h1 .fw-normal{font-weight:400}
+.hero p{color:var(--muted);margin:.6rem 0 0;max-width:36rem}
+.equity{text-align:right}
+.equity .label{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.equity .big{font:700 clamp(2rem,5vw,3rem)/1.1 var(--mono);letter-spacing:-.02em;text-shadow:0 0 28px rgba(3,169,252,.35)}
+.equity .delta{font:600 14px var(--mono)}
+
+/* ---------- panels ---------- */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.panel{grid-column:span 12;position:relative;background:var(--panel);border:1px solid var(--border);border-top:2px solid var(--accent);border-radius:8px;padding:20px;min-width:0}
+.panel::after{content:"";position:absolute;right:10px;bottom:10px;width:10px;height:10px;border-right:1px solid var(--border-2);border-bottom:1px solid var(--border-2);pointer-events:none}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.ph h2{margin:0;font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.ph h2 b{color:var(--accent);font-weight:700;margin-right:8px}
+.ph .meta{font:500 12px var(--mono);color:var(--dim)}
+@media(min-width:760px){.s6{grid-column:span 6}.s4{grid-column:span 6}.s8{grid-column:span 12}}
+@media(min-width:1060px){.s4{grid-column:span 4}.s8{grid-column:span 8}}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.row+.row{border-top:1px solid var(--border)}
+.emgrid{display:grid;gap:8px 28px;grid-template-columns:1fr}@media(min-width:760px){.emgrid{grid-template-columns:1fr 1fr}}
+textarea{resize:vertical;min-height:90px}
+.row b{font-weight:600}
+.sub{color:var(--muted);font-size:13px}
+.mono{font-family:var(--mono)}
+.up{color:var(--up)}.down{color:var(--down)}
+
+.switch{position:relative;width:62px;height:34px;border-radius:999px;background:#23272e;border:1px solid var(--border-2);padding:0;cursor:pointer;transition:background .25s,box-shadow .25s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#e9eef3;transition:left .25s}
+.switch.on{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
+.switch.on::after{left:31px;background:#fff}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--border-2);border-radius:9px;background:var(--inset)}
+.seg button{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:6px;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.seg button.sel[data-mode="live"]{background:rgba(255,194,75,.14);color:var(--warn)}
+.seg button.sel[data-mode="paper"]{background:rgba(3,169,252,.16);color:var(--accent)}
+
+.warn{border:1px solid rgba(255,194,75,.35);background:rgba(255,194,75,.07);color:var(--warn);padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+
+/* timeline */
+.timeline{position:relative;margin:4px 0 0;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:var(--border-2)}
+.tl{position:relative;display:flex;justify-content:space-between;gap:12px;padding:9px 0}
+.tl::before{content:"";position:absolute;left:-20px;top:15px;width:11px;height:11px;border-radius:50%;background:var(--panel);border:2px solid #3b4350}
+.tl.done::before{border-color:var(--up);background:var(--up);box-shadow:0 0 10px rgba(34,227,154,.6)}
+.tl.running::before{border-color:var(--accent-2);background:var(--accent-2);box-shadow:0 0 12px var(--accent-2);animation:pulse 1.4s infinite;color:var(--accent-2)}
+.tl.failed::before,.tl.missed::before{border-color:var(--down);background:var(--down)}
+.tl.skipped::before{border-color:#5b6472;background:#5b6472}
+.tl .t{font:600 13px var(--mono);color:var(--accent);min-width:74px;display:inline-block}
+.tl .n{font-weight:500}
+.tl .note{display:block;font-size:12px;color:var(--dim);margin-left:78px}
+.tag{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:5px;background:rgba(255,255,255,.05);color:var(--dim);white-space:nowrap;align-self:flex-start;margin-top:2px}
+.tag.done,.tag.sent,.tag.simulated{background:rgba(34,227,154,.1);color:var(--up)}
+.tag.failed,.tag.missed,.tag.rejected,.tag.error{background:rgba(255,92,122,.1);color:var(--down)}
+.tag.running{background:rgba(0,224,255,.12);color:var(--accent-2)}
+.tag.pending{background:rgba(3,169,252,.12);color:var(--accent)}
+[data-run]{cursor:pointer}
+
+/* KPIs */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--inset);border:1px solid var(--border);border-radius:8px;padding:14px 16px;min-width:0}
+.kpi .k{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.kpi .v{font:700 22px/1.25 var(--mono);margin-top:6px;word-break:break-word}
+.kpi .v small{font-size:12px;color:var(--dim);font-weight:500}
+
+/* chart */
+.chart svg{width:100%;height:190px;display:block;overflow:visible}
+.chart .axis{display:flex;justify-content:space-between;font:500 12px var(--mono);color:var(--dim);margin-top:8px}
+.empty{color:var(--dim);font-size:14px;padding:24px 0;text-align:center;border:1px dashed var(--border-2);border-radius:8px}
+
+/* lists & tables */
+.runs .r{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.runs .r:first-child{border-top:0}
+.runs .r:hover .rn{color:var(--accent)}
+.rn{font-weight:500;transition:color .2s}
+table{width:100%;border-collapse:collapse;font:400 13px var(--mono)}
+th{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 8px;border-bottom:1px solid var(--border-2);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+tr:hover td{background:rgba(3,169,252,.04)}
+td.note{white-space:normal;min-width:180px;color:var(--dim);font-family:Poppins,sans-serif;font-size:12px}
+.scroll{overflow-x:auto}
+.sym{font-weight:700;color:var(--text)}
+
+label{display:block;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:14px 0 7px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border-2);background:var(--inset);color:var(--text);font:400 14px var(--mono)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(3,169,252,.18)}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:14px}
+details[open] summary{color:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* dialog + toast */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--border-2);border-top:2px solid var(--accent);border-radius:10px;width:min(780px,94vw);max-height:86vh;padding:0;box-shadow:0 40px 80px -30px rgba(3,169,252,.45)}
+dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel)}
+.dh b{font-weight:600}
+.db{padding:20px;overflow:auto}
+.md h2,.md h3,.md h4{font-size:16px;font-weight:600;margin:16px 0 6px}
+.md ul{padding-left:20px;margin:6px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--inset);border:1px solid var(--border);border-radius:8px;padding:10px;font:400 12px var(--mono);color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding:0 0 16px 44px}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;font:700 13px var(--mono);color:var(--accent);border:1px solid rgba(3,169,252,.4);border-radius:6px;padding:3px 6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111820;border:1px solid var(--accent);color:var(--text);padding:12px 18px;border-radius:8px;display:none;z-index:50;max-width:90vw;box-shadow:var(--glow);font-size:14px}
+footer{margin-top:2.5rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--accent)}
+@media(max-width:600px){.top .app,.top .sep,.clock{display:none}.equity{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="https://dldesi6n.com" aria-label="DLDesi6n"><img src="https://dldesi6n.com/img/logo.png" alt="DLDesi6n" width="84" height="28"></a>
+    <span class="sep"></span><span class="app">Trading Desk</span>
+    <span class="spacer"></span>
+    <span class="clock" id="clock">--:--:-- ET</span>
+    <span id="hdrMode" class="chip">…</span>
+    <span id="hdrState" class="chip"><span class="dot"></span>…</span>
+    <button id="logout" class="btn sm" title="Sign out">Sign out</button>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow">// Silly Stock Selector v5</span>
+      <h1><span class="fw-normal">Stock</span> Selector</h1>
+      <p id="todaySub">Loading…</p>
+    </div>
+    <div class="equity">
+      <div class="label">Account value</div>
+      <div class="big" id="eqBig">—</div>
+      <div class="delta" id="eqDelta">&nbsp;</div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel s4">
+      <div class="ph"><h2><b>01</b>Control</h2></div>
+      <div id="warnings"></div>
+      <div class="row"><div><b>Bot</b><div class="sub" id="botSub">—</div></div><button id="toggle" class="switch" aria-label="Turn bot on or off"></button></div>
+      <div class="row"><div><b>Mode</b><div class="sub" id="modeSub">—</div></div><div class="seg"><button data-mode="paper">Paper</button><button data-mode="live">Live</button></div></div>
+      <div class="row"><div><b>Robinhood</b><div class="sub" id="rhSub">—</div></div><div id="rhBtn"></div></div>
+      <div class="row"><div><b>Gemini</b><div class="sub mono" id="gemSub">—</div></div></div>
+    </section>
+
+    <section class="panel s4">
+      <div class="ph"><h2><b>02</b>Today</h2><span class="meta" id="dayMeta"></span></div>
+      <div class="timeline" id="schedule"></div>
+    </section>
+
+    <section class="panel s4">
+      <div class="ph"><h2><b>03</b>Equity curve</h2><span class="meta" id="eqMeta"></span></div>
+      <div class="chart" id="chart"><div class="empty">Values are recorded after each phase.</div></div>
+    </section>
+
+    <section class="panel s8">
+      <div class="ph"><h2><b>04</b>Performance</h2></div>
+      <div class="kpis" id="stats"></div>
+    </section>
+
+    <section class="panel s4">
+      <div class="ph"><h2><b>05</b>Risk locks</h2></div>
+      <div class="sub" style="margin-bottom:6px">Bot positions · from Robinhood fills</div>
+      <div id="holdings" class="sub">None.</div>
+      <div class="sub" style="margin:16px 0 6px">Wash-sale lockouts · 31 days</div>
+      <div id="wash" class="sub">None.</div>
+    </section>
+
+    <section class="panel s4">
+      <div class="ph"><h2><b>06</b>Run log</h2></div>
+      <div class="runs" id="runs"><div class="empty">No runs yet.</div></div>
+    </section>
+
+    <section class="panel s8">
+      <div class="ph"><h2><b>07</b>Order tape</h2><span class="meta" id="ordMeta"></span></div>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Time</th><th>Phase</th><th>Side</th><th>Symbol</th><th>Qty</th><th>Limit</th><th>Fill</th><th>Status</th><th>Note</th></tr></thead><tbody id="orders"><tr><td colspan="10" class="note">No orders yet.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel s6">
+      <div class="ph"><h2><b>08</b>Manual run</h2></div>
+      <label for="runPhase">Phase</label>
+      <select id="runPhase"><option value="P1">07:40 · Buy setup</option><option value="P1B">07:50 · Stage take-profits</option><option value="P2">09:20 · Position check</option><option value="P2B">09:45 · Pullback buys + hedge</option><option value="P2D">10:00 · Pullback check / 2nd look</option><option value="P3">10:15 · Sell 7:40 buys</option><option value="P2C">10:30 · Pullback check</option><option value="P3B">11:15 · Sell pullback buys</option><option value="P4">11:30 · Close-out check</option><option value="A1">14:30 · Afternoon buys (paper test)</option><option value="A2">15:10 · Afternoon check (paper test)</option><option value="A3">15:45 · Afternoon sell-all (paper test)</option></select>
+      <p class="sub">Runs immediately in the current mode. In Live mode this places real orders.</p>
+      <div class="actions" style="margin-top:0"><button id="runNow" class="btn primary">Run now</button><button id="testOrder" class="btn">Test order path</button><button id="testRun" class="btn">Test AI run (paper)</button></div>
+      <p class="sub" style="margin-top:12px">Test AI run: runs the selected phase with real Gemini and Robinhood data but simulated orders, without changing your mode or today's schedule. Test order path: places a 1-share SH limit buy 5% below the bid (it can't fill), confirms Robinhood accepted it, then cancels it.</p>
+    </section>
+
+    <section class="panel s6">
+      <div class="ph"><h2><b>09</b>Settings</h2></div>
+      <label for="geminiKey">Gemini API key <span id="keyHint"></span></label>
+      <input id="geminiKey" type="password" placeholder="Paste to set or replace" autocomplete="off">
+      <label for="alpacaKeyId">Alpaca API key ID (backtest data only) <span id="alpacaHint"></span></label>
+      <input id="alpacaKeyId" type="password" placeholder="Paste to set or replace" autocomplete="off">
+      <label for="alpacaSecret">Alpaca secret key</label>
+      <input id="alpacaSecret" type="password" placeholder="Paste to set or replace" autocomplete="off">
+      <label for="model">Gemini model</label>
+      <input id="model" autocomplete="off">
+      <label for="fallbackModel">Fallback model (used if the main one fails before any order)</label>
+      <input id="fallbackModel" autocomplete="off">
+      <label for="reserveCash">Cash reserved for your own trades ($)</label>
+      <input id="reserveCash" type="number" min="0" step="10">
+      <label for="washMinLoss">Wash-sale lock: only after a loss over ($)</label>
+      <input id="washMinLoss" type="number" min="0" step="1">
+      <label for="paperCapital">Paper starting capital ($)</label>
+      <input id="paperCapital" type="number" min="100" step="100">
+      <div class="actions"><button id="saveSettings" class="btn primary">Save</button><button id="resetPaper" class="btn danger">Reset paper account</button></div>
+      <details><summary>Change password</summary>
+        <label>Current password</label><input id="pwCur" type="password" autocomplete="current-password">
+        <label>New password</label><input id="pwNew" type="password" autocomplete="new-password">
+        <div class="actions"><button id="pwSave" class="btn">Update password</button></div>
+      </details>
+      <details><summary>Robinhood tools available to the bot</summary><div id="tools" class="sub mono" style="margin-top:8px">—</div></details>
+    </section>
+    <section class="panel s12">
+      <div class="ph"><h2><b>10</b>Emails</h2><span class="meta" id="emMeta"></span></div>
+      <div class="emgrid">
+        <div>
+          <div class="row"><div><b>4 PM recap</b><div class="sub">Profit or loss, every trade (including the late-selloff trade), and anything that needs a look. Trading days at 4:00 PM ET.</div></div><button id="emDaily" class="switch" aria-label="Daily recap email on or off"></button></div>
+          <div class="row"><div><b>Morning picks</b><div class="sub">Right after the 7:40 buy step: tickers, entry, target and why. Friends are BCC'd. No balances or share counts.</div></div><button id="emPicks" class="switch" aria-label="Picks email on or off"></button></div>
+          <div class="row"><div><b>Friends get the recap too</b><div class="sub">BCC the 4 PM recap to the same friends. It includes your account value and each trade's share count.</div></div><button id="emRecapFr" class="switch" aria-label="Send recap to friends on or off"></button></div>
+        </div>
+        <div>
+          <label for="emOwner">Your email (recaps, and a copy of every picks email)</label>
+          <input id="emOwner" type="email" autocomplete="off">
+          <label for="emFriends">Friends who get the picks (one per line, max 25)</label>
+          <textarea id="emFriends" rows="4" autocomplete="off" placeholder="friend@example.com"></textarea>
+        </div>
+      </div>
+      <div class="actions"><button id="emSave" class="btn primary">Save emails</button><button id="emTestDaily" class="btn">Send test recap</button><button id="emTestPicks" class="btn">Send test picks</button></div>
+      <p class="sub" style="margin-top:10px">Tests go only to your address. Sent through your own Gmail via a Make.com scenario.</p>
+      <div id="emLog" class="sub mono" style="margin-top:8px;font-size:12px"></div>
+    </section>
+  </main>
+
+  <footer><span>Made by <a href="https://dldesi6n.com">DLDesi6n</a></span><span><a href="https://apps.dldesi6n.com">Apps</a> · <a href="https://games.dldesi6n.com">Games</a></span></footer>
+</div>
+
+<dialog id="dlg"><div class="dh"><b id="dlgTitle">Run</b><button id="dlgClose" class="btn sm">Close</button></div><div class="db" id="dlgBody"></div></dialog>
+
+<dialog id="rhDlg"><div class="dh"><b>Connect Robinhood</b><button id="rhClose" class="btn sm">Close</button></div>
+  <div class="db">
+    <ol class="steps">
+      <li><b>Open Robinhood sign-in</b><div class="sub">Opens in a new tab. Approve the request (and the push notification on your phone).</div>
+        <div class="actions"><a class="btn primary" id="rhOpen" href="/oauth/start" target="_blank" rel="noopener">Open Robinhood</a></div></li>
+      <li><b>Let the next page fail</b><div class="sub">After you approve, the tab goes to a <span class="mono">localhost</span> address that won't load. That's expected. Robinhood only allows that kind of return address.</div></li>
+      <li><b>Paste that page's address here</b><div class="sub">Copy the entire address bar (it starts with <span class="mono">http://localhost:8765/callback?code=</span>).</div>
+        <input id="rhUrl" placeholder="http://localhost:8765/callback?code=…&amp;state=…" autocomplete="off" style="margin-top:10px">
+        <div class="actions"><button id="rhFinish" class="btn primary">Finish connecting</button></div></li>
+    </ol>
+    <p class="sub">Do it within 10 minutes of approving; the code expires.</p>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script nonce="{{NONCE}}">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (n) => n == null ? '—' : '$' + Number(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+let S = null;
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 5000); }
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SSS': '1' }, body: JSON.stringify(body) });
+  if (r.status === 401) { location.reload(); throw new Error('Signed out'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+const etFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+setInterval(() => { $('#clock').textContent = etFmt.format(new Date()) + ' ET'; }, 1000);
+
+function md(text) {
+  const lines = esc(text).split('\n');
+  let html = '', inList = false;
+  for (let l of lines) {
+    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const li = l.match(/^\s*[\*\-] (.*)/);
+    if (li) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${li[1]}</li>`; continue; }
+    if (inList) { html += '</ul>'; inList = false; }
+    const h = l.match(/^(#{1,4}) (.*)/);
+    if (h) html += `<h${Math.min(h[1].length + 1, 4)}>${h[2]}</h${Math.min(h[1].length + 1, 4)}>`;
+    else if (l.trim()) html += `<p style="margin:4px 0">${l}</p>`;
+  }
+  return inList ? html + '</ul>' : html;
+}
+
+function chart(points) {
+  if (points.length < 2) return `<div class="empty">${points.length ? 'Latest ' + money(points[0].value) + '. The curve appears after more runs.' : 'Values are recorded after each phase.'}</div>`;
+  const W = 600, H = 190, pad = 10;
+  const vals = points.map(p => p.value), min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+  const xy = points.map((p, i) => [pad + i * (W - 2 * pad) / (points.length - 1), H - pad - (p.value - min) / span * (H - 2 * pad)]);
+  const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" stroke="rgba(255,255,255,.06)" stroke-dasharray="3 5"/>`).join('');
+  const last = xy.at(-1);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Account value over time">
+    <defs><filter id="gl" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${grid}
+    <path d="${d} L ${last[0]} ${H} L ${xy[0][0]} ${H} Z" fill="rgba(3,169,252,.08)"/>
+    <path d="${d}" fill="none" stroke="#03a9fc" stroke-width="2.2" filter="url(#gl)" vector-effect="non-scaling-stroke"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#00e0ff" filter="url(#gl)"/>
+  </svg><div class="axis"><span>LOW ${money(min)}</span><span>HIGH ${money(max)}</span></div>`;
+}
+
+function render(s) {
+  S = s;
+  const c = s.config, r = s.robinhood, st = s.stats;
+  $('#toggle').classList.toggle('on', c.enabled);
+  const state = s.running ? ['run', 'Running'] : c.enabled ? ['on', 'Armed'] : ['off', 'Off'];
+  $('#hdrState').className = 'chip ' + state[0]; $('#hdrState').innerHTML = `<span class="dot"></span>${state[1]}`;
+  $('#hdrMode').className = 'chip ' + c.mode; $('#hdrMode').textContent = c.mode === 'live' ? 'Live' : 'Paper';
+  $('#botSub').textContent = c.enabled ? 'Runs automatically on trading-day mornings' : 'Off: nothing runs on schedule';
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === c.mode));
+  $('#modeSub').textContent = c.mode === 'live' ? 'Real orders · Robinhood Agentic account' : 'Simulated orders at live prices';
+  $('#rhSub').textContent = r.connected ? `Connected${r.connectedAt ? ' · ' + new Date(r.connectedAt).toLocaleDateString() : ''}` : (r.lastError ? 'Error: ' + r.lastError : 'Not connected');
+  $('#rhBtn').innerHTML = r.connected ? '<button id="rhDis" class="btn sm danger">Disconnect</button>' : '<button id="rhCon" class="btn sm primary">Connect</button>';
+  if (r.connected) $('#rhDis').onclick = async () => { if (!confirm('Disconnect Robinhood? The bot stops trading until you reconnect.')) return; await api('/api/robinhood/disconnect', {}); load(); };
+  else $('#rhCon').onclick = () => { $('#rhUrl').value = ''; $('#rhDlg').showModal(); };
+  $('#gemSub').textContent = c.hasGeminiKey ? `${c.model} → ${c.fallbackModel || 'no fallback'} · key ${c.geminiKeyHint}` : 'No API key. Add it in Settings';
+  $('#keyHint').textContent = c.hasGeminiKey ? `· set ${c.geminiKeyHint}` : '· not set';
+  $('#alpacaHint').textContent = c.hasAlpaca ? `· set ${c.alpacaHint}` : '· not set';
+  if (document.activeElement !== $('#model')) $('#model').value = c.model;
+  if (document.activeElement !== $('#fallbackModel')) $('#fallbackModel').value = c.fallbackModel || '';
+  if (document.activeElement !== $('#paperCapital')) $('#paperCapital').value = c.paperCapital;
+  if (document.activeElement !== $('#reserveCash')) $('#reserveCash').value = c.reserveCash || 0;
+  if (document.activeElement !== $('#washMinLoss')) $('#washMinLoss').value = c.washMinLoss ?? 5;
+
+  const warn = [];
+  if (!c.hasGeminiKey) warn.push('Add your Gemini API key in Settings before turning the bot on.');
+  if (c.mode === 'live' && !r.connected) warn.push('Live mode: connect Robinhood. Nothing runs until it is connected.');
+  if (c.enabled && s.lastTick && Date.now() - Date.parse(s.lastTick.at) > 36 * 3600 * 1000 && s.now.trading) warn.push('No wake-up ping from Make.com in over a day. Check the scheduler scenario.');
+  $('#warnings').innerHTML = warn.map(w => `<div class="warn">${esc(w)}</div>`).join('');
+
+  $('#todaySub').textContent = `${s.now.weekday} ${s.now.date} · ${s.now.reason}` + (!s.now.trading ? ` · next session ${s.now.nextTradingDay}` : '');
+  $('#dayMeta').textContent = s.now.trading ? 'NYSE OPEN DAY' : 'NO SESSION';
+  $('#schedule').innerHTML = s.schedule.map(p => {
+    const cls = p.status.replace(/\s/g, '');
+    return `<div class="tl ${esc(cls)}" ${p.runId ? `data-run="${esc(p.runId)}"` : ''}><div><span class="t">${esc(p.time)}</span><span class="n">${esc(p.name)}</span>${p.note || p.error ? `<span class="note">${esc(p.error || p.note)}</span>` : ''}</div><span class="tag ${esc(cls)}">${esc(p.status)}</span></div>`;
+  }).join('');
+
+  const chg = st.changePct;
+  $('#eqBig').textContent = money(st.portfolioValue);
+  $('#eqDelta').innerHTML = chg == null ? '&nbsp;' : `<span class="${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '▲ +' : '▼ '}${chg}%</span> <span class="sub">since start</span>`;
+  $('#eqMeta').textContent = s.equity.length ? `${s.equity.length} PTS` : '';
+  $('#chart').innerHTML = chart(s.equity);
+  $('#stats').innerHTML = [
+    ['Realized P&L', st.realized == null ? '<small>See Robinhood</small>' : `<span class="${st.realized >= 0 ? 'up' : 'down'}">${money(st.realized)}</span>`],
+    ['Win / loss', `<span class="up">${st.wins}</span> <small>/</small> <span class="down">${st.losses}</span>`],
+    ['Orders', `${st.ordersPlaced} <small>${st.buys}B · ${st.sells}S</small>`],
+    ['Guardrail blocks', st.rejected],
+    ['Days traded', st.tradingDays],
+    ['Start value', money(st.startValue)],
+    ['Wash locks', (s.washLocks || []).length],
+    ['Next session', `<small style="font-size:15px;color:var(--text)">${esc(s.now.nextTradingDay || '—')}</small>`],
+  ].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  $('#runs').innerHTML = s.runs.length ? s.runs.slice(0, 12).map(x => `<div class="r" data-run="${esc(x.id)}"><div><div class="rn">${esc(x.phaseName)}</div><div class="sub mono" style="font-size:12px">${esc(x.date)} · ${new Date(x.startedAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})} · ${esc(x.trigger)} · ${esc(x.mode)}${x.fellBack ? ' · FALLBACK' : ''}${x.orders ? ` · ${x.orders} ord` : ''}${x.noTrade ? ' · NO TRADE' : ''}</div></div><span class="tag ${esc(x.status)}">${esc(x.status)}</span></div>`).join('') : '<div class="empty">No runs yet.</div>';
+
+  const h = Object.entries(s.holdings || {});
+  $('#holdings').innerHTML = h.length ? h.map(([sym, l]) => { const q = l.reduce((a, x) => a + x.qty, 0), avg = l.reduce((a, x) => a + x.qty * x.limit, 0) / q, res = (s.reserved || {})[sym]; return `<div class="row"><span class="mono sym">${esc(sym)}</span><span class="sub mono">${q} sh · avg ${money(avg)}${res ? ` · ${res} in sell order` : ''}</span></div>`; }).join('') : 'None. The bot holds no shares right now.';
+  const wl = s.washLocks || [];
+  $('#wash').innerHTML = wl.length ? wl.map(l => `<div class="row"><span class="mono sym down">${esc(l.symbol)}</span><span class="sub mono">until ${esc(l.until)}</span></div>`).join('') : `None. A ticker sold at a loss over ${money(c.washMinLoss ?? 5)} is blocked from re-buys for 31 days.`;
+
+  $('#ordMeta').textContent = s.orders.length ? `${s.orders.length} RECENT` : '';
+  $('#orders').innerHTML = s.orders.length ? s.orders.map(o => `<tr><td>${esc(o.date)}</td><td>${esc(o.time)}</td><td>${esc(o.phase)}</td><td class="${o.side === 'buy' ? 'up' : 'down'}">${esc(String(o.side).toUpperCase())}</td><td class="sym">${esc(o.symbol)}</td><td>${esc(o.qty)}</td><td>${money(o.limit)}</td><td>${o.filledQty > 0 ? money(o.avgPrice) + (o.filledQty < o.qty ? ` <small>(${o.filledQty})</small>` : '') : '—'}</td><td><span class="tag ${esc(o.rhState || o.status)}">${esc(o.rhState || o.status)}</span></td><td class="note">${esc(o.reason || '')}</td></tr>`).join('') : '<tr><td colspan="10" class="note">No orders yet.</td></tr>';
+
+  $('#tools').innerHTML = r.tools?.length ? r.tools.map(esc).join(' · ') : 'Connect Robinhood to see its tools.';
+  $('#runNow').disabled = s.running;
+  const em = s.email || {};
+  $('#emDaily').classList.toggle('on', !!em.dailyOn); $('#emPicks').classList.toggle('on', !!em.picksOn); $('#emRecapFr').classList.toggle('on', !!em.recapFriends);
+  if (document.activeElement !== $('#emOwner')) $('#emOwner').value = em.owner || '';
+  if (document.activeElement !== $('#emFriends') && !$('#emFriends').dataset.dirty) $('#emFriends').value = (em.friends || []).join('\n');
+  $('#emMeta').textContent = em.hook ? 'MAILER CONNECTED' : 'MAILER NOT SET UP';
+  $('#emLog').innerHTML = (em.log || []).length ? 'Recently sent: ' + em.log.map(l => `${esc(new Date(l.sentAt).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))} · ${esc(l.kind)}${l.bcc ? ` · ${l.bcc} BCC` : ''}`).join(' &nbsp;|&nbsp; ') : (em.queued ? `${em.queued} waiting to send` : '');
+}
+
+async function openRun(id) {
+  const r = await api('/api/run/' + encodeURIComponent(id));
+  $('#dlgTitle').textContent = `${r.phaseName} · ${r.date} · ${r.mode}`;
+  const orders = (r.orders || []).map(o => `<tr><td class="${o.side === 'buy' ? 'up' : 'down'}">${esc(String(o.side).toUpperCase())}</td><td class="sym">${esc(o.symbol)}</td><td>${esc(o.qty)}</td><td>${money(o.limit)}</td><td><span class="tag ${esc(o.status)}">${esc(o.status)}</span></td><td class="note">${esc(o.reason || '')}</td></tr>`).join('');
+  $('#dlgBody').innerHTML =
+    (r.error ? `<div class="warn">${esc(r.error)}</div>` : '') +
+    `<div class="sub mono" style="font-size:12px">${new Date(r.startedAt).toLocaleString()} · ${esc(r.trigger)} · ${esc(r.modelUsed || r.model)}${r.fallbackReason ? ' (fallback: ' + esc(r.fallbackReason) + ')' : ''} · Robinhood ${esc(r.robinhood || '—')}</div>` +
+    `<div class="md">${r.report ? md(r.report) : '<p class="sub">No report.</p>'}</div>` +
+    (orders ? `<h4 style="margin:18px 0 6px;font-weight:600">Orders</h4><div class="scroll"><table><tbody>${orders}</tbody></table></div>` : '') +
+    `<details><summary>Tool calls (${(r.toolLog || []).length})</summary>${(r.toolLog || []).map(t => `<pre>${esc(t.tool)} ${esc(JSON.stringify(t.args))}${t.guard ? '\n⛔ ' + esc(t.guard) : ''}${t.error ? '\n⚠ ' + esc(t.error) : ''}</pre>`).join('')}</details>`;
+  $('#dlg').showModal();
+}
+
+document.addEventListener('click', e => { const el = e.target.closest('[data-run]'); if (el) openRun(el.dataset.run).catch(err => toast(err.message)); });
+$('#dlgClose').onclick = () => $('#dlg').close();
+$('#rhClose').onclick = () => $('#rhDlg').close();
+$('#rhFinish').onclick = async () => {
+  const btn = $('#rhFinish'); btn.disabled = true; btn.textContent = 'Connecting…';
+  try { await api('/api/robinhood/finish', { url: $('#rhUrl').value }); $('#rhDlg').close(); toast('Robinhood connected.'); load(); }
+  catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Finish connecting'; }
+};
+
+$('#toggle').onclick = async () => {
+  const next = !S.config.enabled;
+  if (next && !S.config.hasGeminiKey) return toast('Add your Gemini API key first.');
+  if (next && S.config.mode === 'live' && !confirm('Arm the bot in LIVE mode? It will place real orders on its schedule.')) return;
+  await api('/api/settings', { enabled: next }); toast(next ? 'Bot armed' : 'Bot off'); load();
+};
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => {
+  const mode = b.dataset.mode;
+  if (mode === S.config.mode) return;
+  if (mode === 'live' && !confirm('Switch to LIVE? Orders will be real and use money in your Robinhood Agentic account.')) return;
+  try { await api('/api/settings', { mode }); toast(`Mode: ${mode}`); load(); } catch (e) { toast(e.message); }
+});
+$('#saveSettings').onclick = async () => {
+  try { await api('/api/settings', { alpacaKeyId: $('#alpacaKeyId').value, alpacaSecret: $('#alpacaSecret').value, geminiKey: $('#geminiKey').value, model: $('#model').value.trim(), fallbackModel: $('#fallbackModel').value.trim(), reserveCash: Number($('#reserveCash').value || 0), washMinLoss: Number($('#washMinLoss').value || 0), paperCapital: Number($('#paperCapital').value) }); $('#geminiKey').value = ''; $('#alpacaKeyId').value = ''; $('#alpacaSecret').value = ''; toast('Saved'); load(); }
+  catch (e) { toast(e.message); }
+};
+$('#resetPaper').onclick = async () => { if (!confirm('Reset the paper account? Paper orders and history are cleared.')) return; await api('/api/paper/reset', {}); toast('Paper account reset'); load(); };
+$('#runNow').onclick = async () => {
+  const ph = $('#runPhase'), label = ph.options[ph.selectedIndex].text;
+  if (!confirm(`Run "${label}" now in ${S.config.mode.toUpperCase()} mode?`)) return;
+  try { await api('/api/run', { phase: ph.value }); toast('Started. The report appears in the run log.'); setTimeout(load, 1500); } catch (e) { toast(e.message); }
+};
+$('#testOrder').onclick = async () => {
+  if (!confirm('Place and immediately cancel a 1-share SH limit buy 5% below the market in your Agentic account?')) return;
+  const b = $('#testOrder'); b.disabled = true; b.textContent = 'Testing…';
+  try {
+    const r = await api('/api/test-order', {});
+    $('#dlgTitle').textContent = r.ok ? 'Test order: passed' : 'Test order: failed';
+    $('#dlgBody').innerHTML = (r.ok ? '<div class="sub up" style="margin-bottom:10px">Robinhood accepted the limit order and it was cancelled. The live order path works.</div>' : `<div class="warn">${esc(r.error)}</div>`) + (r.steps || []).map(x => `<pre>${esc(x)}</pre>`).join('');
+    $('#dlg').showModal();
+  } catch (e) { toast(e.message); }
+  finally { b.disabled = false; b.textContent = 'Test order path'; }
+};
+$('#testRun').onclick = async () => {
+  const ph = $('#runPhase');
+  try { await api('/api/test-run', { phase: ph.value }); toast('Test run started (paper). It appears in the run log.'); setTimeout(load, 1500); } catch (e) { toast(e.message); }
+};
+$('#emFriends').oninput = () => { $('#emFriends').dataset.dirty = '1'; };
+$('#emDaily').onclick = async () => { try { await api('/api/settings', { email: { dailyOn: !S.email.dailyOn } }); toast(!S.email.dailyOn ? '4 PM recap on' : '4 PM recap off'); load(); } catch (e) { toast(e.message); } };
+$('#emPicks').onclick = async () => { try { await api('/api/settings', { email: { picksOn: !S.email.picksOn } }); toast(!S.email.picksOn ? 'Morning picks on' : 'Morning picks off'); load(); } catch (e) { toast(e.message); } };
+$('#emRecapFr').onclick = async () => { try { await api('/api/settings', { email: { recapFriends: !S.email.recapFriends } }); toast(!S.email.recapFriends ? 'Friends get the recap' : 'Recap goes only to you'); load(); } catch (e) { toast(e.message); } };
+$('#emSave').onclick = async () => { try { await api('/api/settings', { email: { owner: $('#emOwner').value, friends: $('#emFriends').value } }); delete $('#emFriends').dataset.dirty; toast('Email settings saved'); load(); } catch (e) { toast(e.message); } };
+const emTest = (kind, btn) => async () => { btn.disabled = true; try { const r = await api('/api/email/test', { kind }); toast(r.notified ? `Test sent to ${S.email.owner}. It should arrive within a minute.` : 'Queued, but the mailer did not answer. It sends on the next wake-up ping.'); setTimeout(load, 4000); } catch (e) { toast(e.message); } finally { btn.disabled = false; } };
+$('#emTestDaily').onclick = emTest('daily', $('#emTestDaily'));
+$('#emTestPicks').onclick = emTest('picks', $('#emTestPicks'));
+$('#pwSave').onclick = async () => { try { await api('/api/password', { current: $('#pwCur').value, next: $('#pwNew').value }); $('#pwCur').value = $('#pwNew').value = ''; toast('Password updated. Other devices are signed out.'); } catch (e) { toast(e.message); } };
+$('#logout').onclick = async () => { await api('/logout', {}); location.href = '/'; };
+
+async function load() { try { render(await api('/api/status')); } catch (e) { if (e.message !== 'Signed out') toast(e.message); } }
+const msg = new URLSearchParams(location.search).get('msg');
+if (msg) { toast(msg); history.replaceState(null, '', '/'); }
+load();
+setInterval(load, 20000);
+</script>
+</body>
+</html>

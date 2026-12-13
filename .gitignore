@@ -1,0 +1,8 @@
+node_modules/
+seed.json
+secrets.json
+stock-bot-data/
+*.log
+tmp/
+.env
+.htaccess
